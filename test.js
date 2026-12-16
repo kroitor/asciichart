@@ -1,6 +1,7 @@
 "use strict";
 
 var asciichart = require ('./asciichart')
+var assert = require ('assert')
 
 var width = 60
 var line = "\n" + '='.repeat (width + 9) + "\n"
@@ -52,6 +53,27 @@ var s3 = new Array (width)
 for (i = 0; i < width; i++)
     s3[i] = 1.0
 console.log (asciichart.plot (s3) + "\n")
+
+if (typeof describe === 'function') {
+    describe ('single-row axis labels', () => {
+        it ('keeps the fractional value of a positive flat series', () => {
+            assert.strictEqual (asciichart.plot ([2.25, 2.25]).trim (), '2.25 ┼─')
+        })
+
+        it ('keeps the fractional value of a negative flat series', () => {
+            assert.strictEqual (asciichart.plot ([-0.6, -0.6]).trim (), '-0.60 ┼─')
+        })
+
+        it ('passes the top value to the formatter when a narrow range fits in one row', () => {
+            var labels = []
+            asciichart.plot ([0.25, 0.31], { format: (value, index) => {
+                labels.push ([value, index])
+                return value.toFixed (2)
+            } })
+            assert.deepStrictEqual (labels, [[0.31, 0]])
+        })
+    })
+}
 
 // test multiple
 console.log (line)
